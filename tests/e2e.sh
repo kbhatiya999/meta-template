@@ -45,6 +45,8 @@ cat > "$WORK/home/.gitconfig" <<EOF
 	insteadOf = https://github.com/
 [protocol "file"]
 	allow = always
+[include]
+	path = ~/.gitconfig.local
 EOF
 
 export HOME="$WORK/home" GIT_CONFIG_GLOBAL="$WORK/home/.gitconfig" PATH="$WORK/bin:$PATH"
@@ -97,7 +99,9 @@ echo "init and adopt"
 harbor init >/dev/null 2>&1
 check "adopts the root" 'test -f "$M/.copier-answers.yml"'
 check "keeps the root's own README.md and mani.yaml" 'grep -q "# kb/kb-meta" "$M/README.md" && grep -q krish "$M/mani.yaml"'
-check "binds commit identity with includeIf" 'git config --global --get-all "includeIf.gitdir:$M/.path"'
+check "binds commit identity with includeIf in ~/.gitconfig.local" 'git config --file "$HOME/.gitconfig.local" --get-all "includeIf.gitdir:$M/.path"'
+check "leaves ~/.gitconfig itself alone" '! git config --global --get-all "includeIf.gitdir:$M/.path"'
+check "commits in the root use the account's identity" 'test "$(git -C "$M" config user.name)" = "Test kb"'
 check "leaves the root clean" 'test -z "$(git -C "$M" status --porcelain)"'
 check "keeps the root's own Tiltfile, recorded as keep" 'grep -q "my own Tiltfile" "$M/Tiltfile" && grep -A3 "^keep:" "$M/.copier-answers.yml" | grep -q Tiltfile'
 check "adds the shared toolkit, executable" 'test -x "$M/mise-tasks/tilt/up" && test -x "$M/mise-tasks/.lib/value" && test -x "$M/mise-tasks/sync"'

@@ -224,10 +224,17 @@ def bind_identity(acct: Account):
         email = u.get("email") or f"{u['id']}+{u['login']}@users.noreply.github.com"
         cfg.parent.mkdir(parents=True, exist_ok=True)
         cfg.write_text(f"[user]\n\tname = {u.get('name') or u['login']}\n\temail = {email}\n")
+    # ~/.gitconfig belongs to dotfiles and is rewritten on apply; harbor writes only ~/.gitconfig.local,
+    # which ~/.gitconfig includes (see the dotfiles CONTRACT.md, "Git identity").
+    local = Path.home() / ".gitconfig.local"
     key = f"includeIf.gitdir:{acct.root}/.path"
-    if str(cfg) not in run(["git", "config", "--global", "--get-all", key], check=False).stdout.split("\n"):
-        run(["git", "config", "--global", "--add", key, cfg])
+    if str(cfg) not in run(["git", "config", "--file", local, "--get-all", key], check=False).stdout.split("\n"):
+        run(["git", "config", "--file", local, "--add", key, cfg])
         print(f"✓ commits under {show(acct.root)} now use the identity in {show(cfg)}")
+    included = run(["git", "config", "--global", "--includes", "--get-all", "include.path"], check=False).stdout.split("\n")
+    if not {"~/.gitconfig.local", str(local)} & set(included):
+        print(f"! ~/.gitconfig does not include {show(local)}, so this identity is not used yet. Add:\n"
+              f"    [include]\n        path = ~/.gitconfig.local")
 
 
 # ── the tree ──────────────────────────────────────────────────────────────────

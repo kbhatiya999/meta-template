@@ -42,7 +42,7 @@ See [Getting started](getting-started.md#1-set-up-your-root).
 
 **Changes:** possibly a new private GitHub repo `<account>/<account>-meta`; the
 local root (clone or scaffold, plus one adoption commit);
-`~/.config/harbor/<account>.gitconfig`; one `includeIf` entry in `~/.gitconfig`.
+`~/.config/harbor/<account>.gitconfig`; one `includeIf` entry in `~/.gitconfig.local`.
 
 ## `harbor sync [--in META]`
 

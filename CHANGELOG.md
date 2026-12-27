@@ -47,6 +47,9 @@ day) from 2026.10.11 on; earlier template-only releases used semantic versions.
 
 ### Changed
 
+- `harbor init` writes the identity `includeIf` to `~/.gitconfig.local` instead of
+  `~/.gitconfig`, which dotfiles owns and rewrites; it warns if `~/.gitconfig` doesn't
+  include `~/.gitconfig.local`.
 - **Meta repos:** tasks moved from `mise.toml` to `mise-tasks/`; `check-secrets` is now
   `secrets:check`. `harbor adopt` keeps a meta repo's existing `Tiltfile`,
   `mise-tasks/` or `tilt/` as its own.

@@ -51,8 +51,9 @@ isn't logged in as that account, harbor refuses to run. Git's credential helper
 for github.com is forced to gh's for these calls, so a keychain entry for another
 account can't be used by mistake.
 
-`harbor init` also binds commit identity: a git `includeIf` for the root folder
-loads `~/.config/harbor/<account>.gitconfig`, which holds the account's name and
+`harbor init` also binds commit identity: a git `includeIf` for the root folder,
+written to `~/.gitconfig.local` (never `~/.gitconfig` itself), loads
+`~/.config/harbor/<account>.gitconfig`, which holds the account's name and
 email. If the email is private, it uses the GitHub noreply address.
 
 ## Adoption
