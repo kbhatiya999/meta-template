@@ -108,6 +108,30 @@ check "adds the shared toolkit, executable" 'test -x "$M/mise-tasks/tilt/up" && 
 tasks=$(MISE_TRUSTED_CONFIG_PATHS="$M" mise tasks --cd "$M" 2>&1)
 check "mise lists the toolkit and meta-repo tasks" 'for t in tilt:up tilt:down env sync status pull secrets secrets:check; do grep -q "^$t " <<<"$tasks" || { echo "missing $t"; echo "$tasks"; exit 1; }; done'
 
+echo "mise run env"
+# A fake fnox printing what the real one does (1.55) for a plain value, a secret
+# marked env = "exec", and one from a provider that nobody marked.
+mkdir "$WORK/fnox"
+cat > "$WORK/fnox/fnox" <<'EOF'
+#!/bin/sh
+case "$1" in
+  list) cat <<'T'
+ Key         Type             Source File      Provider Key  Description 
+ PLAIN_PORT  default value    /repo/fnox.toml                A port      
+ MARKED      default value    /repo/fnox.toml                            
+ UNMARKED    provider (age)   /repo/fnox.toml  YWdlLWVuY3J5              
+ STORED      stored value     /repo/fnox.toml                            
+T
+;;
+  export) printf 'PLAIN_PORT=1234\nUNMARKED=dummy-secret-1\nSTORED=dummy-secret-2\n';;
+  *) exit 1;;
+esac
+EOF
+chmod +x "$WORK/fnox/fnox"
+out=$(PATH="$WORK/fnox:$PATH" MISE_PROJECT_ROOT="$ROOT/template" "$ROOT/template/mise-tasks/env" 2>&1)
+check "shows plain values" 'grep -q "PLAIN_PORT .*1234" <<<"$out" || { echo "$out"; false; }'
+check "lists secrets without printing them, marked or not" 'for k in MARKED UNMARKED STORED; do grep -q "^  $k .*(" <<<"$out" || { echo "$out"; exit 1; }; done; ! grep dummy-secret <<<"$out"'
+
 echo "one clone per repo"
 out=$(harbor sync 2>&1)
 check "sync won't clone a repo that's cloned elsewhere" 'grep -q "already cloned at ~/repo/krish" <<<"$out"'
