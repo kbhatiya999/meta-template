@@ -2,18 +2,12 @@ name: Docs
 
 # Builds the MkDocs site and publishes it to GitHub Pages.
 # Needs Settings → Pages → Source: GitHub Actions.
+#
+# Published after a release, not on every push to main, so the site describes the
+# version people can install. To publish a docs fix right away, run it by hand:
+# gh workflow run docs.yml
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - docs/**
-      - mkdocs.yml
-      - CHANGELOG.md
-      - pyproject.toml
-      - .github/workflows/docs.yml
-  # The release workflow's changelog commit is pushed with GITHUB_TOKEN, which
-  # doesn't trigger push workflows, so rebuild after every release too.
   workflow_run:
     workflows: [Release]
     types: [completed]

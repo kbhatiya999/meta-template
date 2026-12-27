@@ -49,4 +49,4 @@ gh run list --limit 3      # recent workflow runs
 |----------|-----------|------|
 | `ci.yml` | every push and PR | tests, package build, docs build |
 | `release.yml` | you start it (`mise run release`) | publishes a new version |
-| `docs.yml` | push to `main`, after a release | rebuilds the docs site |
+| `docs.yml` | after a release, or by hand | rebuilds the docs site |

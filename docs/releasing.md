@@ -33,7 +33,9 @@ The workflow:
    changelog entry, install instructions and the built files
 
 If publishing fails, nothing is tagged or committed, so the version isn't used up.
-The docs site rebuilds after every release and on every push to `main`.
+The docs site rebuilds after every release, not on every push to `main`, so it
+describes the version people can install. To publish a docs fix sooner, run
+`gh workflow run docs.yml`.
 
 ## One-time setup
 
