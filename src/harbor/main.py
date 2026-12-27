@@ -38,8 +38,12 @@ TEMPLATE = os.environ.get("HARBOR_TEMPLATE") or (str(CHECKOUT) if EDITABLE else 
 ANSWERS = ".copier-answers.yml"
 RELEASES_GIT = re.sub(r"^gh:", "https://github.com/", RELEASED_TEMPLATE)
 TEMPLATE_FILES = ["README.md", "mani.yaml", "mise.toml", ".gitignore", ".ignore",
-                  "AGENTS.md", "CLAUDE.md", "fnox.toml"]
-TEMPLATE_MANAGED = ["mise.toml", "AGENTS.md", "CLAUDE.md"]  # the rest are yours once created
+                  "AGENTS.md", "CLAUDE.md", "fnox.toml", "Tiltfile", "mise-tasks", "tilt",
+                  ".claude/agents/decision-maker.md", ".claude/agent-memory/decision-maker"]
+# Updated by the template; the rest are yours once created.
+TEMPLATE_MANAGED = ["mise.toml", "AGENTS.md", "CLAUDE.md", "Tiltfile", "mise-tasks", "tilt",
+                    ".claude/agents/decision-maker.md"]
+TEMPLATE_DIRS = {"mise-tasks", "tilt", ".claude/agent-memory/decision-maker"}
 SKIP_DIRS = {"node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target"}
 SLUG_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 MARK = "# mani #"
@@ -60,8 +64,10 @@ def run(args, cwd=None, env=None, check=True) -> subprocess.CompletedProcess:
 
 
 def show(p: Path) -> str:
-    home = str(Path.home())
-    return "~" + str(p)[len(home):] if str(p).startswith(home) else str(p)
+    for home in {str(Path.home()), str(Path.home().resolve())}:  # home may be behind a symlink
+        if str(p) == home or str(p).startswith(home + "/"):
+            return "~" + str(p)[len(home):]
+    return str(p)
 
 
 def bare(url: str) -> str:
@@ -220,10 +226,17 @@ def bind_identity(acct: Account):
         email = u.get("email") or f"{u['id']}+{u['login']}@users.noreply.github.com"
         cfg.parent.mkdir(parents=True, exist_ok=True)
         cfg.write_text(f"[user]\n\tname = {u.get('name') or u['login']}\n\temail = {email}\n")
+    # ~/.gitconfig belongs to dotfiles and is rewritten on apply; harbor writes only ~/.gitconfig.local,
+    # which ~/.gitconfig includes (see the dotfiles CONTRACT.md, "Git identity").
+    local = Path.home() / ".gitconfig.local"
     key = f"includeIf.gitdir:{acct.root}/.path"
-    if str(cfg) not in run(["git", "config", "--global", "--get-all", key], check=False).stdout.split("\n"):
-        run(["git", "config", "--global", "--add", key, cfg])
+    if str(cfg) not in run(["git", "config", "--file", local, "--get-all", key], check=False).stdout.split("\n"):
+        run(["git", "config", "--file", local, "--add", key, cfg])
         print(f"✓ commits under {show(acct.root)} now use the identity in {show(cfg)}")
+    included = run(["git", "config", "--global", "--includes", "--get-all", "include.path"], check=False).stdout.split("\n")
+    if not {"~/.gitconfig.local", str(local)} & set(included):
+        print(f"! ~/.gitconfig does not include {show(local)}, so this identity is not used yet. Add:\n"
+              f"    [include]\n        path = ~/.gitconfig.local")
 
 
 # ── the tree ──────────────────────────────────────────────────────────────────
@@ -413,7 +426,7 @@ def copier(dest: Path, slug: str, desc: str | None = None, skip=()):
     if desc:
         args += ["--data", f"description={desc}"]
     for f in skip:
-        args += ["--skip", f]
+        args += ["--skip", f"{f}/**" if f in TEMPLATE_DIRS else f]
     if ref := template_ref():
         args += ["--vcs-ref", ref]
     run(args)

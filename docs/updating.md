@@ -16,8 +16,9 @@ an older template.
 
 ## What a template update touches
 
-The template owns three files and updates them: `mise.toml`, `AGENTS.md`,
-`CLAUDE.md`.
+The template owns these files and updates them: `mise.toml`, `AGENTS.md`,
+`CLAUDE.md`, `Tiltfile`, `mise-tasks/`, `tilt/` and
+`.claude/agents/decision-maker.md`.
 
 Everything else is **yours once created**. The template writes it once and never
 changes it again:
@@ -26,6 +27,7 @@ changes it again:
 - `README.md`
 - `.gitignore` and `.ignore` (harbor still maintains their `# mani #` block)
 - `fnox.toml`, which holds your secrets
+- `.claude/agent-memory/decision-maker/`, the decisions that agent recorded
 
 If a repo already had one of the template-owned files when it was adopted, that
 file is recorded under `keep` in `.copier-answers.yml` and stays yours too. You

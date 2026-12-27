@@ -54,8 +54,10 @@ This works with the active `gh` account. Pass an account name to use another one
 ![harbor init creating the root, scaffolding and pushing it, and binding commit identity](assets/harbor-init.svg)
 
 It also makes commits anywhere in the tree use the account's name and email.
-It does this by adding a git `includeIf` to `~/.gitconfig` that points at
-`~/.config/harbor/<account>.gitconfig`. Every change is printed.
+It does this by adding a git `includeIf` to `~/.gitconfig.local` that points at
+`~/.config/harbor/<account>.gitconfig`. Every change is printed. `~/.gitconfig` must
+include `~/.gitconfig.local` (dotfiles does this); if it doesn't, harbor prints the
+two lines to add.
 
 ## 2. Bring your repos in
 
