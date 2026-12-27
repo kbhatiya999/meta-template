@@ -37,6 +37,10 @@ day) from 2026.10.11 on; earlier template-only releases used semantic versions.
 - `mise run test`: end-to-end tests in an offline sandbox with a fake `gh` and local
   bare repos standing in for GitHub; each run is isolated, and a failing check shows
   the output it checked.
+- **A `decision-maker` agent in every meta repo.** This Claude Code subagent makes
+  choices the way you made them before and records them in
+  `.claude/agent-memory/decision-maker/`. Template updates keep the agent current and
+  never touch its memory; `harbor adopt` keeps an agent or memory you already have.
 - CI workflow: tests, package build and docs build on every push and pull request.
 - `mise run ci:local` and `mise run release:dry-run` run the GitHub workflows locally in
   Docker with act; they stop with a hint when Docker/Colima isn't running.

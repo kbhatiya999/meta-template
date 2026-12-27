@@ -38,10 +38,12 @@ TEMPLATE = os.environ.get("HARBOR_TEMPLATE") or (str(CHECKOUT) if EDITABLE else 
 ANSWERS = ".copier-answers.yml"
 RELEASES_GIT = re.sub(r"^gh:", "https://github.com/", RELEASED_TEMPLATE)
 TEMPLATE_FILES = ["README.md", "mani.yaml", "mise.toml", ".gitignore", ".ignore",
-                  "AGENTS.md", "CLAUDE.md", "fnox.toml", "Tiltfile", "mise-tasks", "tilt"]
+                  "AGENTS.md", "CLAUDE.md", "fnox.toml", "Tiltfile", "mise-tasks", "tilt",
+                  ".claude/agents/decision-maker.md", ".claude/agent-memory/decision-maker"]
 # Updated by the template; the rest are yours once created.
-TEMPLATE_MANAGED = ["mise.toml", "AGENTS.md", "CLAUDE.md", "Tiltfile", "mise-tasks", "tilt"]
-TEMPLATE_DIRS = {"mise-tasks", "tilt"}
+TEMPLATE_MANAGED = ["mise.toml", "AGENTS.md", "CLAUDE.md", "Tiltfile", "mise-tasks", "tilt",
+                    ".claude/agents/decision-maker.md"]
+TEMPLATE_DIRS = {"mise-tasks", "tilt", ".claude/agent-memory/decision-maker"}
 SKIP_DIRS = {"node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target"}
 SLUG_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 MARK = "# mani #"

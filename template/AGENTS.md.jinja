@@ -13,6 +13,9 @@ own. Read this before touching anything.
   script per task. Template updates keep it current: don't edit it here; put this
   repo's own tasks in `.mise/tasks/` (same name overrides).
 - `Tiltfile`, `tilt/` — a Tilt dashboard with a button per task (`mise run tilt:up`).
+- `.claude/agents/decision-maker.md` — a Claude Code subagent that decides things the
+  way the user decided before. Its memory, `.claude/agent-memory/decision-maker/`, is
+  this repo's own: commit it when it changes.
 - `.gitignore` / `.ignore` — both carry a `# mani #` block listing cloned sub-repos.
   Never edit inside that block by hand; `mise run sync` regenerates it.
 {%- if use_fnox %}

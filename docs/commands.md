@@ -84,8 +84,9 @@ pushed); an entry in the parent's `mani.yaml` plus one local commit in the paren
 
 Applies the template to an existing meta repo (default: the current folder). It
 refuses if the repo has uncommitted changes. Files the repo already has are kept.
-Template-managed ones among them (`mise.toml`, `AGENTS.md`, `CLAUDE.md`) are
-recorded as `keep`, so later updates won't touch them.
+Template-managed ones among them (`mise.toml`, `AGENTS.md`, `CLAUDE.md`, `Tiltfile`,
+`mise-tasks/`, `tilt/`, `.claude/agents/decision-maker.md`) are recorded as `keep`,
+so later updates won't touch them.
 
 **Changes:** the template's missing files, `.copier-answers.yml`, the ignore
 block; one local commit.

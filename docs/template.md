@@ -27,6 +27,8 @@ fnox.toml          values and encrypted secrets (if use_fnox)
 .ignore            what your editor doesn't search, plus the same block
 AGENTS.md          instructions for coding agents working in the meta repo
 CLAUDE.md          points Claude Code at AGENTS.md
+.claude/agents/decision-maker.md        a Claude Code subagent that decides as you did before
+.claude/agent-memory/decision-maker/    its memory: starts empty, yours once created
 README.md
 .copier-answers.yml
 ```
@@ -55,6 +57,22 @@ keep them current, so don't edit them in place: put the meta repo's own tasks in
 
 You can also run mani directly: `mani run status --all --parallel`,
 `mani run pull --tags active`, `mani tui`.
+
+## The decision-maker agent
+
+`.claude/agents/decision-maker.md` is a Claude Code subagent. It makes choices the
+way you made them before, and writes each one down in
+`.claude/agent-memory/decision-maker/`. Template updates keep the agent current, but
+never touch its memory.
+
+- The memory is committed with the meta repo, so everyone who can read the repo can
+  read it. Commit it when it changes: harbor holds back template updates while a
+  meta repo has uncommitted changes.
+- If you have your own `decision-maker` in `~/.claude/agents/`, Claude Code uses the
+  meta repo's one instead inside the meta repo. That one also reads your personal
+  memory in `~/.claude/agent-memory/decision-maker/`, but never writes to it.
+- Claude Code looks for agents only up to the root of the current git repo, so a
+  session started inside a sub-repo doesn't see this one.
 
 ## The two ignore files
 

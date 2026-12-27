@@ -166,6 +166,18 @@ check "status flags meta repos on an older template" 'grep -q "z-meta/.*template
 out=$(HARBOR_TEMPLATE_REF=v2026.1.2 harbor sync 2>&1)
 check "sync moves meta repos to the new release" 'grep -q "z-meta/ .*✓ template v2026.1.1 → v2026.1.2" <<<"$out"'
 check "...and the template-owned file changed" 'grep -q "Note A." "$R/kb-meta/z-meta/AGENTS.md"'
+DM=.claude/agent-memory/decision-maker
+check "meta repos get the decision-maker agent and an empty memory" '(cd "$R/kb-meta/z-meta" && test -f .claude/agents/decision-maker.md && test -f $DM/MEMORY.md && test -f $DM/principles.md && test "$(ls -A $DM/decisions)" = .gitkeep)'
+(cd "$R/kb-meta/z-meta" && echo "- mine" >> $DM/MEMORY.md && echo mine > $DM/decisions/2026-01-01-x.md && git add -A && git commit -qm decisions)
+(cd "$TPL" && echo "Agent update." >> template/.claude/agents/decision-maker.md && echo "Memory update." >> template/$DM/MEMORY.md && git commit -qam agent)
+HARBOR_TEMPLATE_REF=HEAD harbor sync >/dev/null 2>&1
+check "an update changes the agent but never its memory" '(cd "$R/kb-meta/z-meta" && grep -q "Agent update." .claude/agents/decision-maker.md && grep -q "^- mine" $DM/MEMORY.md && ! grep -q "Memory update." $DM/MEMORY.md && test -f $DM/decisions/2026-01-01-x.md)'
+remote kb/own-meta "projects: {}\n"
+git clone -q https://github.com/kb/own-meta.git "$R/kb-meta/own-meta"
+(cd "$R/kb-meta/own-meta" && mkdir -p .claude/agents $DM && echo "my agent" > .claude/agents/decision-maker.md && echo "my memory" > $DM/MEMORY.md && git add -A && git commit -qm mine)
+out=$(HARBOR_TEMPLATE_REF=HEAD harbor adopt "$R/kb-meta/own-meta" 2>&1)
+check "adopt keeps an existing agent (as keep) and its memory" '(cd "$R/kb-meta/own-meta" && grep -qx "my agent" .claude/agents/decision-maker.md && grep -qx "my memory" $DM/MEMORY.md && grep -A3 "^keep:" .copier-answers.yml | grep -q agents/decision-maker.md) || { echo "$out"; false; }'
+rm -rf "$R/kb-meta/own-meta"
 echo "Uncommitted." >> "$TPL/template/AGENTS.md.jinja"
 HARBOR_TEMPLATE_REF=HEAD harbor sync >/dev/null 2>&1
 check "uncommitted template edits are not rendered" '! grep -q Uncommitted "$R/kb-meta/z-meta/AGENTS.md"'
