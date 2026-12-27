@@ -193,6 +193,10 @@ fnox profile: default  (pick one with FNOX_PROFILE in mise.local.toml)
   DOCS_PORT        8361                       fnox/config.toml
 ```
 
+Only plain `default` values are printed. A value from a provider, a stored value or
+your environment shows as `(hidden: may be secret)`, even if it isn't marked
+`env = "exec"`.
+
 Every task reads values the same way, fresh on every run, and `mise run tilt:up`
 starts Tilt with an otherwise empty environment. So editing a value, adding or
 removing an override, or switching flavour applies the next time you click,

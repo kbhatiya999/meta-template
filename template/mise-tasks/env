@@ -13,13 +13,21 @@ if ! command -v fnox >/dev/null 2>&1; then
   exit 0
 fi
 
-plain=$(fnox export --format env 2>/dev/null)          # KEY=value; secrets (env = "exec") never appear
-sources=$(fnox list --sources 2>/dev/null | awk '/^ [A-Za-z_][A-Za-z0-9_]* / {for (i = 2; i <= NF; i++) if ($i ~ /^\//) {print $1, $i; break}}')
+# Print a value only if it's a plain `default` in a config file. Anything else (a
+# provider, a stored value, your environment) can be a secret, even when nobody
+# marked it env = "exec", and this output ends up in Tilt's log and agents' context.
+plain=$(fnox export --format env 2>/dev/null)          # KEY=value; env = "exec" never appears
+sources=$(fnox list --sources 2>/dev/null | awk '/^ [A-Za-z_][A-Za-z0-9_]* / {
+  kind = ($2 == "default" && $3 == "value") ? "default" : "other"
+  for (i = 2; i <= NF; i++) if ($i ~ /^\//) {print $1, kind, $i; break}}')
 
 printf '  %-16s %-26s %s\n' KEY VALUE "FROM"
-while read -r key src; do
+while read -r key kind src; do
   [ -n "$key" ] || continue
-  if line=$(printf '%s\n' "$plain" | grep -m1 "^$key="); then val=${line#*=}; else val="(secret: tasks only)"; fi
+  if line=$(printf '%s\n' "$plain" | grep -m1 "^$key="); then
+    val=${line#*=}
+    [ "$kind" = default ] || val="(hidden: may be secret)"
+  else val="(secret: tasks only)"; fi
   printf '  %-16s %-26s %s\n' "$key" "$val" "$(short "$src")"
 done <<< "$sources"
 for k in TILT_PORT DOCS_PORT; do

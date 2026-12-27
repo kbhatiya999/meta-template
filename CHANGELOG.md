@@ -30,7 +30,8 @@ day) from 2026.10.11 on; earlier template-only releases used semantic versions.
   Secrets are `env = "exec"`, so shells never see them; `mise run examples:secret`
   shows a per-task, redacted grant through mise's fnox integration.
 - `mise run env`: every value tasks see, with the file it comes from (global fnox
-  config included).
+  config included). It prints only plain `default` values: a secret from a provider
+  stays hidden even if it isn't marked `env = "exec"`.
 - `mise run dev` installs a checkout as an editable uv tool: the same package and
   commands users get, running the checkout's code. An editable harbor renders the
   checkout's committed template, so `harbor sync` brings your own meta repos onto it.
